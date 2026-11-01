@@ -108,20 +108,6 @@ application RBAC and resource authorization. Switch to runtime connections befor
 API startup. The API runs no AutoMigrate. RBAC policy data may still be
 seeded.
 
-### Dropping the retired accounts storage
-
-The API no longer connects to the old accounts database (`DATABASE_URL` is not read). Its leftover
-`public.chest_types`, `loot_items`, `chest_instances`, `inventory_items`, `wallet_balances`,
-`economy_owners` tables and the `legacy_economy_cutover` schema are removed once, after a
-backup of that database, by the operator:
-
-```sh
-DATABASE_URL=<operator connection> /legacy-drop -backup-taken
-```
-
-It runs in one transaction, prints each dropped table with its row count and can be repeated. Runtime
-roles lose their grants with the tables. Delete the tool in the release after the drop.
-
 Inventory runtime now requires Goose version 4. Its lifecycle migration records verified
 checkpoints for existing instances using Go under local write locks. Runtime Go adapters
 append history and update custody in their own transactions. Drain Inventory writers before upgrading; reapply its runtime grants

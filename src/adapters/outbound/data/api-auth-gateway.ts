@@ -17,6 +17,7 @@ export class ApiAuthGateway implements AuthGateway {
   private readonly fetcher: FetchJson;
   private readonly credentials: CredentialsContainer | undefined;
   readonly telegramUrl: string;
+  readonly telegramLinkUrl: string;
 
   constructor(
     baseUrl: string | URL,
@@ -27,6 +28,7 @@ export class ApiAuthGateway implements AuthGateway {
     this.fetcher = fetcher;
     this.credentials = credentials;
     this.telegramUrl = this.url('api/v1/auth/telegram/start');
+    this.telegramLinkUrl = this.url('api/v1/auth/telegram/link/start');
   }
 
   async current(signal?: AbortSignal): Promise<Player | undefined> {
@@ -42,6 +44,17 @@ export class ApiAuthGateway implements AuthGateway {
     const passkeys = value.passkeys as { enabled?: boolean } | undefined;
     const telegram = value.telegram as { enabled?: boolean } | undefined;
     return { passkey: passkeys?.enabled === true, telegram: telegram?.enabled === true };
+  }
+
+  async linkedProviders(signal?: AbortSignal): Promise<readonly string[]> {
+    const value = (await this.json(
+      await this.send('GET', 'api/v1/me/providers', undefined, signal),
+    )) as {
+      providers?: unknown;
+    } | null;
+    if (!Array.isArray(value?.providers))
+      throw new AuthError('UNAVAILABLE', 'The server sent invalid linked providers.');
+    return value.providers.filter((id): id is string => typeof id === 'string');
   }
 
   async register(handle: string, displayName: string): Promise<Player> {

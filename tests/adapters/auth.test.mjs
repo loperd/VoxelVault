@@ -133,4 +133,30 @@ test('providers and the Telegram redirect come from the shared gateway', async (
   );
   assert.deepEqual(await gateway.providers(), { passkey: true, telegram: true });
   assert.equal(gateway.telegramUrl, 'https://example.test/game/api/v1/auth/telegram/start');
+  assert.equal(
+    gateway.telegramLinkUrl,
+    'https://example.test/game/api/v1/auth/telegram/link/start',
+  );
+});
+
+test('linked providers: decoded defensively, any failure is UNAVAILABLE', async () => {
+  const urls = [];
+  const gateway = (response) =>
+    new ApiAuthGateway(base, async (url) => {
+      urls.push(String(url));
+      return response;
+    });
+  assert.deepEqual(
+    await gateway(json(200, { providers: ['telegram', 7, null] })).linkedProviders(),
+    ['telegram'],
+  );
+  assert.deepEqual(urls, ['https://example.test/game/api/v1/me/providers']);
+  for (const bad of [json(200, {}), json(200, null), json(500, {}), json(401, {})])
+    await assert.rejects(gateway(bad).linkedProviders(), (error) => error.code === 'UNAVAILABLE');
+  await assert.rejects(
+    new ApiAuthGateway(base, async () => {
+      throw new Error('offline');
+    }).linkedProviders(),
+    (error) => error.code === 'UNAVAILABLE',
+  );
 });

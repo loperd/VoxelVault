@@ -7,6 +7,7 @@ export type ScreenRoute =
   | { readonly screen: 'archive' }
   | { readonly screen: 'items' }
   | { readonly screen: 'wallet' }
+  | { readonly screen: 'settings' }
   | {
       readonly screen: 'case';
       readonly caseId: string;

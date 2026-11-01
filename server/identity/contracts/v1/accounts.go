@@ -20,6 +20,7 @@ type Profile struct{ ID, Handle, DisplayName string }
 type Profiles interface {
 	Profile(context.Context, string) (Profile, error)
 	Exists(context.Context, string) (bool, error)
+	Providers(context.Context, string) ([]string, error)
 }
 
 type RecipientResolver interface {

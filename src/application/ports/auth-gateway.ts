@@ -36,5 +36,9 @@ export interface AuthGateway {
   signIn(handle: string): Promise<Player>;
   /** Where the browser goes to sign in with Telegram (a full-page redirect). */
   readonly telegramUrl: string;
+  /** Provider ids linked to the signed-in account (e.g. "telegram"). Throws UNAVAILABLE on failure. */
+  linkedProviders(signal?: AbortSignal): Promise<readonly string[]>;
+  /** Where the browser goes to link Telegram to the current account (a full-page redirect GET; add `?next=`). */
+  readonly telegramLinkUrl: string;
   signOut(): Promise<void>;
 }

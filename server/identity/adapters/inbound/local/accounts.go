@@ -39,6 +39,10 @@ func (c Accounts) Profile(ctx context.Context, id string) (v1.Profile, error) {
 	p, e := c.Service.Profile(c.ctx(ctx), id)
 	return v1.Profile{ID: p.ID, Handle: p.Handle, DisplayName: p.DisplayName}, publicError(e)
 }
+func (c Accounts) Providers(ctx context.Context, id string) ([]string, error) {
+	v, e := c.Service.LinkedProviders(c.ctx(ctx), id)
+	return v, publicError(e)
+}
 func (c Accounts) Exists(ctx context.Context, id string) (bool, error) {
 	v, e := c.Service.Exists(c.ctx(ctx), id)
 	return v, publicError(e)

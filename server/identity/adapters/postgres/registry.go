@@ -305,6 +305,23 @@ func registryEvent(
 	return err
 }
 
+func (r Registry) Providers(ctx context.Context, id string) ([]string, error) {
+	rows, err := r.DB.QueryContext(ctx, `SELECT DISTINCT provider FROM identity.provider_links WHERE account_id=$1 ORDER BY provider`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []string{}
+	for rows.Next() {
+		var p string
+		if err = rows.Scan(&p); err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
 func (r Registry) Profile(ctx context.Context, id string) (application.Profile, error) {
 	var p application.Profile
 	err := r.DB.QueryRowContext(ctx, `SELECT id,handle,display_name FROM identity.accounts WHERE id=$1`, id).

@@ -68,6 +68,8 @@ function fakeAuth(overrides = {}) {
   return {
     calls,
     telegramUrl: '/api/v1/auth/telegram/start',
+    telegramLinkUrl: '/api/v1/auth/telegram/link/start',
+    linkedProviders: async () => [],
     current: async () => undefined,
     providers: async () => ({ passkey: true, telegram: false }),
     signIn: async (handle) => {

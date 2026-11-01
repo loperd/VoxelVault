@@ -37,8 +37,7 @@ vault write "auth/kubernetes/role/$ROLE" bound_service_account_names="$FULLNAME"
 echo "→ $MOUNT/$KV_PATH"
 POSTGRES_PASSWORD=$(vault kv get -mount="$MOUNT" -field=POSTGRES_PASSWORD "$KV_PATH" </dev/null 2>/dev/null || true)
 POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-$(openssl rand -hex 24)}
-DATABASE_URL="postgres://voxel:$POSTGRES_PASSWORD@$FULLNAME-postgres:5432/voxel_vault?sslmode=disable"
-TELEGRAM_CLIENT_SECRET=$TELEGRAM_CLIENT_SECRET POSTGRES_PASSWORD=$POSTGRES_PASSWORD DATABASE_URL=$DATABASE_URL \
-  python3 -c 'import json, os; print(json.dumps({k: os.environ[k] for k in ("TELEGRAM_CLIENT_SECRET", "POSTGRES_PASSWORD", "DATABASE_URL")}))' \
+TELEGRAM_CLIENT_SECRET=$TELEGRAM_CLIENT_SECRET POSTGRES_PASSWORD=$POSTGRES_PASSWORD \
+  python3 -c 'import json, os; print(json.dumps({k: os.environ[k] for k in ("TELEGRAM_CLIENT_SECRET", "POSTGRES_PASSWORD")}))' \
   | vault kv put -mount="$MOUNT" "$KV_PATH" - >/dev/null
 echo "✓ Vault ready for voxel-vault (prod)."

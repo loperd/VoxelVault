@@ -11,6 +11,7 @@ type (
 	Profile       struct{ ID, Handle, DisplayName string }
 	ProfileReader interface {
 		Profile(context.Context, string) (Profile, error)
+		Providers(context.Context, string) ([]string, error)
 	}
 )
 
@@ -72,6 +73,20 @@ func (a Accounts) Profile(ctx context.Context, id string) (Profile, error) {
 		return Profile{}, err
 	}
 	return publicProfile(p)
+}
+
+// LinkedProviders lists the distinct provider names linked to an account, never external ids.
+func (a Accounts) LinkedProviders(ctx context.Context, id string) ([]string, error) {
+	if !domain.ValidID(id) {
+		return nil, domain.ErrInvalid
+	}
+	if _, err := a.access(ctx, "identity.profile.read", "account", id); err != nil {
+		return nil, err
+	}
+	if a.Profiles == nil {
+		return nil, domain.ErrInvalid
+	}
+	return a.Profiles.Providers(ctx, id)
 }
 
 func publicProfile(p Profile) (Profile, error) {

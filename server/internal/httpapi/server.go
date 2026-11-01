@@ -67,6 +67,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/v1/cases/{caseID}/catalog", s.caseCatalog)
 	s.mux.HandleFunc("GET /api/v1/items/{itemID}/image.svg", s.itemImage)
 	s.mux.HandleFunc("GET /api/v1/me", s.requirePermission("/api/v1/me", "GET", s.me))
+	s.mux.HandleFunc("GET /api/v1/me/providers", s.requirePermission("/api/v1/me/providers", "GET", s.providers))
 	s.mux.HandleFunc("POST /api/v1/access/users/{userID}/roles", s.sameOrigin(s.requireUser(s.assignRole)))
 	s.contextRoutes()
 }
@@ -169,6 +170,15 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, map[string]any{"id": user.ID, "handle": user.Handle, "displayName": user.DisplayName, "roles": roles})
+}
+
+func (s *Server) providers(w http.ResponseWriter, r *http.Request) {
+	list, err := s.identity.Profiles.Providers(r.Context(), userFrom(r.Context()).ID)
+	if err != nil {
+		writeError(w, 503, "providers unavailable")
+		return
+	}
+	writeJSON(w, 200, map[string]any{"providers": list})
 }
 
 func (s *Server) assignRole(w http.ResponseWriter, r *http.Request) {

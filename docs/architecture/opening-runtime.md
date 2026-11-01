@@ -38,7 +38,7 @@ Hash routes preserve static-hosting compatibility and deployment prefixes.
 | `.../opening/<sessionId>` | Opening session |
 | `.../reward/<sessionId>` | Session reward |
 
-The item/opening/reward suffixes work on case and owned-instance routes. `?from=archive` preserves the return destination. Explicit links take priority over stored navigation; otherwise the router restores the last route or falls back to inventory. Unknown or malformed routes do not silently substitute a different item/case. Wallet and settings routes are planned, not implemented by this documentation.
+The item/opening/reward suffixes work on case and owned-instance routes. `?from=archive` preserves the return destination. Explicit links take priority over stored navigation; otherwise the router restores the last route or falls back to inventory. Unknown or malformed routes do not silently substitute a different item/case. `#/wallet` and `#/settings` are single-segment routes under the inventory. Telegram linking returns to the app through the real query string (`?linked=1` or `?error=…`), which is read once at start, stripped, and shown as a notice on the settings screen.
 
 ## Persistence and recovery
 

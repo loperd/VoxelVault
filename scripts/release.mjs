@@ -45,7 +45,7 @@ run('python3', [
   '-s',
   'tests/deployment',
   '-p',
-  'test_migration_job.py',
+  'test_*.py',
 ]);
 run('node', ['--test', 'scripts/chests/test-http-assets.mjs']);
 run('node', ['scripts/chests/test-relic-optimized.mjs', '--production']);

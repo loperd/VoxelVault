@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
@@ -183,5 +184,32 @@ func TestRuntimeGrantsRejectExcessRightsAtomically(t *testing.T) {
 	}
 	if err := postgrespermissions.Apply(ctx, admin, "PUBLIC", wpg.RuntimePrivileges()); err == nil {
 		t.Fatal("PUBLIC accepted as a runtime identity")
+	}
+}
+
+func TestMeProvidersListsOnlyOwnDistinctSortedNames(t *testing.T) {
+	f := httpStack(t, false)
+	f.importItems(t)
+	f.importChests(t)
+	f.fundBuyback(t, 100)
+	f.activate(t)
+	for _, l := range [][]string{{"alice", "telegram", "tg-secret-1"}, {"alice", "google", "g-secret-1"}, {"alice", "telegram", "tg-secret-2"}, {"bob", "discord", "d-secret-1"}} {
+		httpExec(t, f.source, `INSERT INTO identity.provider_links(account_id,provider,external_id,created_at)VALUES($1,$2,$3,now())`, l[0], l[1], l[2])
+	}
+	decodeResponse(t, f.request("GET", "/api/v1/me/providers", "", "", ""), 401, nil)
+	cases := []struct{ user, body string }{
+		{"alice", `{"providers":["google","telegram"]}`},
+		{"bob", `{"providers":["discord"]}`},
+	}
+	for _, c := range cases {
+		w := f.request("GET", "/api/v1/me/providers", c.user, "", "")
+		decodeResponse(t, w, 200, nil)
+		if got := strings.TrimSpace(w.Body.String()); got != c.body {
+			t.Errorf("%s: got %s, want %s", c.user, got, c.body)
+		}
+	}
+	httpExec(t, f.source, `DELETE FROM identity.provider_links WHERE account_id='bob'`)
+	if got := strings.TrimSpace(f.request("GET", "/api/v1/me/providers", "bob", "", "").Body.String()); got != `{"providers":[]}` {
+		t.Errorf("empty: got %s", got)
 	}
 }

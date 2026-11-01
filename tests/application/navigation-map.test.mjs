@@ -9,6 +9,8 @@ test('back walks one step up the single map and stops at the main screen; it nev
     { screen: 'catalog' },
     { screen: 'archive' },
     { screen: 'items' },
+    { screen: 'wallet' },
+    { screen: 'settings' },
     { screen: 'not-found' },
     { screen: 'case', caseId: 'ender', instanceId: 'a' },
     { screen: 'item', caseId: 'ender', instanceId: 'a', itemId: 'x' },

@@ -23,6 +23,8 @@ import { InventoryScreen } from './adapters/inbound/react/InventoryScreen.tsx';
 import { ApiInventory } from './adapters/outbound/data/api-inventory.ts';
 import { ApiItems } from './adapters/outbound/data/api-items.ts';
 import { ApiWallet } from './adapters/outbound/data/api-wallet.ts';
+import { SettingsScreen } from './adapters/inbound/react/SettingsScreen.tsx';
+import { parseLinkReturn } from './application/telegram-link-return.ts';
 import { WalletScreen } from './adapters/inbound/react/WalletScreen.tsx';
 import { ItemsScreen } from './adapters/inbound/react/ItemsScreen.tsx';
 import { AccountContext, type Account } from './adapters/inbound/react/AccountContext.tsx';
@@ -64,7 +66,17 @@ const theme = design === 'gallery' || design === 'minimal' ? design : 'ender';
 document.documentElement.dataset.homeDesign = theme;
 const baseUrl = normalizeBaseUrl(new URL(import.meta.env.BASE_URL, document.baseURI));
 const storage = new ScreenStorage(() => window.localStorage);
+// Back from linking Telegram the gateway leaves ?linked=1 / ?error=… in the real query string:
+// read it once, take it out of the URL and land on the settings screen with a notice.
+const linkReturn = parseLinkReturn(window.location.search);
+let pendingNotice = linkReturn.notice;
+if (linkReturn.notice) {
+  const url = new URL(window.location.href);
+  url.search = linkReturn.search;
+  window.history.replaceState(null, '', url);
+}
 const navigation = new BrowserRouter(window, storage);
+if (linkReturn.notice) navigation.go({ screen: 'settings' }, true);
 // Nobody is left hanging: unexpected errors, stuck phases and render loops end in a modal with a
 // way back to the main screen, and are reported (console now, Sentry later).
 const reporter = new ConsoleErrorReporter();
@@ -459,6 +471,12 @@ function renderGate(): boolean {
   return true;
 }
 
+/** The return notice belongs to the first settings screen shown after it; later visits start clean. */
+function consumeNotice() {
+  const notice = pendingNotice;
+  pendingNotice = undefined;
+  return notice;
+}
 const signedIn = () => (session.state === 'signed-in' ? accountOf(session.player) : undefined);
 function renderRoute() {
   if (renderGate()) return;
@@ -544,6 +562,14 @@ function renderRoute() {
                 navigation={navigation}
                 archiveCount={inventory.getState().filter(isConsumed).length}
                 soundPreference={soundPreference}
+              />
+            ) : route.screen === 'settings' ? (
+              <SettingsScreen
+                auth={auth}
+                navigation={navigation}
+                archiveCount={inventory.getState().filter(isConsumed).length}
+                soundPreference={soundPreference}
+                notice={consumeNotice()}
               />
             ) : route.screen === 'catalog' ? (
               <CaseDirectory

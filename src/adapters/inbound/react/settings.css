@@ -1,0 +1,53 @@
+.settings-screen__sections {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+.settings-card {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  box-shadow: var(--shadow);
+  color: var(--text-2);
+}
+.settings-card h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.settings-card p {
+  margin: 0;
+}
+.settings-card__facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 20px;
+  margin: 0;
+  width: 100%;
+}
+.settings-card__facts dt {
+  color: var(--text-3);
+}
+.settings-card__facts dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.settings-screen__notice {
+  max-width: 560px;
+  margin: 0 0 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+.settings-screen__notice[data-tone='error'] {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}

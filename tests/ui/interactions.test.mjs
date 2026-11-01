@@ -842,6 +842,9 @@ test('owned item and reward routes retain the instance identity', async () => {
   assert.deepEqual(parseRoute('/inventory'), { screen: 'inventory' });
   assert.deepEqual(parseRoute(routePath({ screen: 'archive' })), { screen: 'archive' });
   assert.deepEqual(parseRoute(routePath({ screen: 'items' })), { screen: 'items' });
+  assert.equal(routePath({ screen: 'settings' }), '/settings');
+  assert.deepEqual(parseRoute('#/settings'), { screen: 'settings' });
+  assert.equal(parseRoute('#/settings/x').screen, 'not-found');
 });
 
 test('case screen shows owned quantity and opens directly with one action', async () => {

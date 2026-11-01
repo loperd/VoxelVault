@@ -65,7 +65,7 @@ class GatewayBoundary(unittest.TestCase):
             api = resource(docs, "Deployment", "voxel-vault")["spec"]["template"]["spec"]["containers"][0]
             self.assertTrue(all("secretRef" not in item for item in api.get("envFrom", [])))
             references = {item["name"]: item["valueFrom"]["secretKeyRef"] for item in api["env"]}
-            self.assertEqual(set(references), {"DATABASE_URL", "INVENTORY_DATABASE_URL", "WALLET_DATABASE_URL", "IDENTITY_DATABASE_URL", "SECURITY_DATABASE_URL", "GATEWAY_INTERNAL_TOKEN"})
+            self.assertEqual(set(references), {"INVENTORY_DATABASE_URL", "WALLET_DATABASE_URL", "IDENTITY_DATABASE_URL", "SECURITY_DATABASE_URL", "GATEWAY_INTERNAL_TOKEN"})
             self.assertEqual({item["name"] for item in references.values()}, {"voxel-vault-secrets"})
 
     def test_insecure_edge_configurations_are_rejected(self):

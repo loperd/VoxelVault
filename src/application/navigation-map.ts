@@ -8,6 +8,7 @@ import type { ScreenRoute } from './ports/navigation.ts';
  *   inventory (main)
  *   ├── items      (the items dropped from chests)
  *   ├── wallet     (balances and transactions)
+ *   ├── settings   (profile, sound, linked Telegram)
  *   ├── archive
  *   ├── catalog
  *   └── case ── item
@@ -23,6 +24,7 @@ export function parentRoute(route: ScreenRoute): ScreenRoute | undefined {
     case 'archive':
     case 'items':
     case 'wallet':
+    case 'settings':
     case 'catalog':
     case 'not-found':
       return { screen: MAIN_SCREEN };

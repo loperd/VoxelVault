@@ -38,7 +38,7 @@ export function ScreenHeader({
   soundPreference,
 }: {
   readonly navigation?: Navigation;
-  readonly active: Section;
+  readonly active?: Section;
   readonly archiveCount?: number;
   readonly soundPreference?: SoundPreference;
 }) {
@@ -89,7 +89,7 @@ export function ScreenHeader({
         </button>
         {soundPreference && <SoundControl preference={soundPreference} />}
         <WalletChip onOpenWallet={() => navigation?.go({ screen: 'wallet' })} />
-        <ProfileChip />
+        <ProfileChip onOpenSettings={() => navigation?.go({ screen: 'settings' })} />
       </div>
       {/* On body: .intro-scene__top is a transformed, z-indexed ancestor that would clip, animate and under-stack a fixed bar. */}
       {typeof document !== 'undefined' &&

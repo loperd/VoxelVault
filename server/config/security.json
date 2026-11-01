@@ -9,6 +9,10 @@
           "action": "GET"
         },
         {
+          "resource": "/api/v1/me/providers",
+          "action": "GET"
+        },
+        {
           "resource": "/identity/accounts/*",
           "action": "LINK"
         },

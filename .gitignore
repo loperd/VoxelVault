@@ -28,3 +28,6 @@ public/vendor/draco/
 
 # Local editor recovery files.
 *.swp
+
+# Impeccable design-tool state stays local.
+/.impeccable/

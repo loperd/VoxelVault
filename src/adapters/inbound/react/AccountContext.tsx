@@ -35,7 +35,7 @@ export function WalletChip({ onOpenWallet }: { readonly onOpenWallet: () => void
 }
 
 /** The player's name in the header; pressing it shows who is signed in and the way out. */
-export function ProfileChip() {
+export function ProfileChip({ onOpenSettings }: { readonly onOpenSettings?: () => void }) {
   const account = useContext(AccountContext);
   const [open, setOpen] = useOutsideClose();
   if (!account) return null;
@@ -57,6 +57,18 @@ export function ProfileChip() {
         <div className="header-popover__panel" role="dialog" aria-label="Профиль">
           <p className="header-profile__name">{player.displayName}</p>
           <p className="header-profile__handle">@{player.handle}</p>
+          {onOpenSettings && (
+            <button
+              type="button"
+              className="header-popover__action"
+              onClick={() => {
+                setOpen(false);
+                onOpenSettings();
+              }}
+            >
+              Настройки
+            </button>
+          )}
           <button
             type="button"
             className="header-popover__action"
